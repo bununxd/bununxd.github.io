@@ -1,12 +1,374 @@
 <!DOCTYPE html>
-<html lang="nl">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <title>Mijn website</title>
-  <link rel="stylesheet" href="style.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your Name | Aspiring Software Developer</title>
+  <meta name="description" content="Portfolio of Your Name, an aspiring software developer.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #12141f;
+      --surface: #1b1f31;
+      --surface-2: #242942;
+      --text: #e8eaf2;
+      --muted: #9aa1bd;
+      --accent: #8c9bff;
+      --accent-ink: #12141f;
+      --line: #2e3454;
+      --radius: 14px;
+      --sans: "Space Grotesk", system-ui, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+    }
+    :root[data-theme="light"] {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-2: #eceffa;
+      --text: #1a1d2e;
+      --muted: #5b627f;
+      --accent: #4254d6;
+      --accent-ink: #ffffff;
+      --line: #d9ddee;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      transition: background .25s, color .25s;
+    }
+    a { color: inherit; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+    .wrap { width: min(1040px, 100% - 40px); margin-inline: auto; }
+    section { padding: 88px 0; }
+    h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); line-height: 1.2; margin-bottom: 28px; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 10;
+      background: color-mix(in srgb, var(--bg) 85%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .logo { font-weight: 700; text-decoration: none; font-size: 1.1rem; }
+    .nav ul { display: flex; gap: 22px; list-style: none; align-items: center; }
+    .nav a { text-decoration: none; color: var(--muted); font-size: .95rem; }
+    .nav a:hover { color: var(--text); }
+    .icon-btn {
+      background: var(--surface); color: var(--text); border: 1px solid var(--line);
+      width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 1rem;
+    }
+    .icon-btn:hover { border-color: var(--accent); }
+    @media (max-width: 640px) { .nav li.hide-sm { display: none; } }
+
+    /* Hero */
+    .hero { padding-top: 72px; }
+    .hero h1 { font-size: clamp(2.4rem, 6vw, 4rem); line-height: 1.08; letter-spacing: -0.02em; max-width: 14ch; }
+    .hero p.lead { color: var(--muted); font-size: 1.15rem; max-width: 52ch; margin: 20px 0 32px; }
+    .btn {
+      display: inline-block; padding: 11px 20px; border-radius: 999px; font-weight: 500;
+      text-decoration: none; border: 1px solid var(--line); background: var(--surface);
+      cursor: pointer; font-family: inherit; font-size: .95rem; color: var(--text);
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    /* Terminal: the one memorable element */
+    .terminal {
+      margin-top: 56px; background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); overflow: hidden; font-family: var(--mono); font-size: .9rem;
+    }
+    .term-bar { display: flex; gap: 7px; padding: 12px 16px; background: var(--surface-2); align-items: center; }
+    .term-bar span { width: 11px; height: 11px; border-radius: 50%; background: var(--line); }
+    .term-bar b { margin-left: 10px; font-weight: 400; color: var(--muted); font-size: .8rem; }
+    .term-body { padding: 16px 18px 18px; height: 300px; overflow-y: auto; cursor: text; }
+    .term-body .line { white-space: pre-wrap; word-break: break-word; min-height: 1.4em; }
+    .term-body .dim { color: var(--muted); }
+    .term-body a { color: var(--accent); }
+    .term-input { display: flex; gap: 8px; align-items: center; }
+    .term-input .prompt { color: var(--accent); }
+    .term-input input {
+      flex: 1; background: none; border: none; color: var(--text);
+      font: inherit; outline: none; caret-color: var(--accent);
+    }
+
+    /* About + skills */
+    .about { display: grid; grid-template-columns: 1.4fr 1fr; gap: 48px; }
+    .about p { color: var(--muted); margin-bottom: 14px; max-width: 60ch; }
+    .skill-group + .skill-group { margin-top: 22px; }
+    .skill-group h3 { font-size: 1rem; margin-bottom: 10px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { padding: 5px 13px; border-radius: 999px; background: var(--surface-2); font-size: .88rem; }
+    @media (max-width: 760px) { .about { grid-template-columns: 1fr; gap: 32px; } }
+
+    /* Projects */
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+    .filters button { padding: 7px 16px; font-size: .9rem; }
+    .filters button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 20px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 24px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .card h3 { font-size: 1.15rem; }
+    .card p { color: var(--muted); font-size: .95rem; flex: 1; }
+    .card .links { display: flex; gap: 16px; font-size: .92rem; }
+    .card .links a { color: var(--accent); }
+    .card[hidden] { display: none; }
+
+    /* Contact */
+    .contact-box {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 40px; display: flex; flex-direction: column; gap: 24px; align-items: flex-start;
+    }
+    .contact-box p { color: var(--muted); max-width: 52ch; }
+    footer { padding: 32px 0 48px; color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line); }
+    #toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: var(--accent); color: var(--accent-ink); padding: 10px 18px; border-radius: 999px;
+      opacity: 0; pointer-events: none; transition: .25s; font-size: .92rem;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition: none !important; }
+    }
+  </style>
 </head>
 <body>
-  <h1>Hoi, ik ben [jouw naam]</h1>
-  <p>Ik leer software developer worden.</p>
+
+<header>
+  <div class="wrap nav">
+    <a href="#top" class="logo" id="logo">your-name</a>
+    <ul>
+      <li class="hide-sm"><a href="#about">About</a></li>
+      <li class="hide-sm"><a href="#projects">Projects</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <li><button class="icon-btn" id="themeBtn" aria-label="Switch between dark and light theme">☾</button></li>
+    </ul>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <h1 id="heroTitle">Hi, I'm Your Name.</h1>
+      <p class="lead" id="heroLead">I'm learning to build software. I make small tools, bots and websites, and I put them all on GitHub.</p>
+      <div class="btn-row">
+        <a class="btn primary" href="#projects">See my projects</a>
+        <a class="btn" href="#contact">Get in touch</a>
+      </div>
+
+      <!-- Try it: type "help" -->
+      <div class="terminal" aria-label="Interactive terminal">
+        <div class="term-bar"><span></span><span></span><span></span><b>visitor@portfolio: ~</b></div>
+        <div class="term-body" id="term" role="log" aria-live="polite">
+          <div id="termOut"></div>
+          <div class="term-input">
+            <span class="prompt">$</span>
+            <input id="termIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type a command">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="wrap about">
+      <div>
+        <h2>About me</h2>
+        <div id="aboutText"></div>
+      </div>
+      <div id="skills"></div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="wrap">
+      <h2>Projects</h2>
+      <div class="filters" id="filters"></div>
+      <div class="grid" id="projectGrid"></div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <h2>Let's talk</h2>
+      <div class="contact-box">
+        <p>Want to work together, ask a question or just say hi? Send me an email or find me on one of these.</p>
+        <div class="btn-row">
+          <button class="btn primary" id="copyMail">Copy my email</button>
+          <span id="socials" class="btn-row"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">© <span id="year"></span> <span id="footName">Your Name</span>. Built by hand with HTML, CSS and JavaScript.</div>
+</footer>
+
+<div id="toast" role="status"></div>
+
+<script>
+/* ============================================================
+   EDIT THIS PART: everything on the page comes from here.
+   Replace the placeholder text with your own info.
+   ============================================================ */
+const CONFIG = {
+  name: "Your Name",
+  handle: "your-name",
+  tagline: "I'm learning to build software. I make small tools, bots and websites, and I put them all on GitHub.",
+  location: "The Netherlands",
+  email: "you@example.com",                 // TODO: your email
+  about: [
+    "TODO: Write 2 or 3 sentences about yourself. Who are you and what do you enjoy building?",
+    "TODO: Say what you want to do next, for example studying Software Developer at MBO level 4."
+  ],
+  skills: {
+    "I use": ["HTML", "CSS", "JavaScript"],           // TODO: change
+    "I'm learning": ["Git", "Python", "SQL"]          // TODO: change
+  },
+  socials: [                                          // TODO: add your real links, delete what you don't use
+    { label: "GitHub",  url: "https://github.com/your-username" },
+    { label: "Discord", url: "https://discord.com/users/your-id" },
+    { label: "YouTube", url: "https://youtube.com/@your-channel" },
+    { label: "LinkedIn", url: "https://linkedin.com/in/your-name" }
+  ],
+  projects: [                                         // TODO: replace with your own projects
+    { title: "Project one", description: "A short sentence about what it does and what you learned.", tags: ["Web"], repo: "https://github.com/your-username/project-one", demo: "" },
+    { title: "Discord bot", description: "A bot with a few commands, like dice rolls and quotes.", tags: ["Bots"], repo: "https://github.com/your-username/discord-bot", demo: "" },
+    { title: "Mini game", description: "A small browser game, for example hangman or rock paper scissors.", tags: ["Games", "Web"], repo: "https://github.com/your-username/mini-game", demo: "https://your-username.github.io/mini-game" }
+  ]
+};
+/* ============================================================ */
+
+const $ = (s) => document.querySelector(s);
+const el = (tag, props = {}, ...kids) => {
+  const n = Object.assign(document.createElement(tag), props);
+  kids.forEach(k => n.append(k));
+  return n;
+};
+
+/* ---- Fill the page ---- */
+document.title = CONFIG.name + " | Aspiring Software Developer";
+$("#logo").textContent = CONFIG.handle;
+$("#heroTitle").textContent = "Hi, I'm " + CONFIG.name + ".";
+$("#heroLead").textContent = CONFIG.tagline;
+$("#footName").textContent = CONFIG.name;
+$("#year").textContent = new Date().getFullYear();
+CONFIG.about.forEach(t => $("#aboutText").append(el("p", { textContent: t })));
+
+Object.entries(CONFIG.skills).forEach(([group, items]) => {
+  const chips = el("div", { className: "chips" }, ...items.map(i => el("span", { className: "chip", textContent: i })));
+  $("#skills").append(el("div", { className: "skill-group" }, el("h3", { textContent: group }), chips));
+});
+
+CONFIG.socials.forEach(s => {
+  $("#socials").append(el("a", { className: "btn", href: s.url, target: "_blank", rel: "noopener", textContent: s.label }));
+});
+
+/* ---- Projects with filter buttons ---- */
+const tags = ["All", ...new Set(CONFIG.projects.flatMap(p => p.tags))];
+const cards = CONFIG.projects.map(p => {
+  const links = el("div", { className: "links" });
+  if (p.repo) links.append(el("a", { href: p.repo, target: "_blank", rel: "noopener", textContent: "Code" }));
+  if (p.demo) links.append(el("a", { href: p.demo, target: "_blank", rel: "noopener", textContent: "Live demo" }));
+  const chips = el("div", { className: "chips" }, ...p.tags.map(t => el("span", { className: "chip", textContent: t })));
+  const card = el("article", { className: "card" }, el("h3", { textContent: p.title }), el("p", { textContent: p.description }), chips, links);
+  card.dataset.tags = p.tags.join(",");
+  $("#projectGrid").append(card);
+  return card;
+});
+tags.forEach((t, i) => {
+  const b = el("button", { className: "btn", textContent: t, type: "button" });
+  b.setAttribute("aria-pressed", i === 0);
+  b.onclick = () => {
+    document.querySelectorAll("#filters button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    cards.forEach(c => c.hidden = !(t === "All" || c.dataset.tags.split(",").includes(t)));
+  };
+  $("#filters").append(b);
+});
+
+/* ---- Toast + copy email ---- */
+function toast(msg) {
+  const t = $("#toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast.id); toast.id = setTimeout(() => t.classList.remove("show"), 2000);
+}
+$("#copyMail").onclick = async () => {
+  try { await navigator.clipboard.writeText(CONFIG.email); toast("Email copied"); }
+  catch { toast(CONFIG.email); }
+};
+
+/* ---- Theme toggle (remembers your choice) ---- */
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  $("#themeBtn").textContent = t === "dark" ? "☾" : "☀";
+  try { localStorage.setItem("theme", t); } catch {}
+}
+let saved = null;
+try { saved = localStorage.getItem("theme"); } catch {}
+setTheme(saved || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
+$("#themeBtn").onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+
+/* ---- Terminal ---- */
+const out = $("#termOut"), input = $("#termIn"), history = [];
+let hIndex = 0;
+
+function print(...parts) {
+  const line = el("div", { className: "line" });
+  parts.forEach(p => line.append(p));
+  out.append(line);
+  $("#term").scrollTop = $("#term").scrollHeight;
+}
+const link = (text, url) => el("a", { href: url, target: "_blank", rel: "noopener", textContent: text });
+const dim = (text) => el("span", { className: "dim", textContent: text });
+
+const commands = {
+  help:     () => ["Available commands:", "  about      who I am", "  skills     what I work with", "  projects   things I've built", "  socials    where to find me", "  contact    how to reach me", "  theme      switch dark/light", "  joke       a programmer joke", "  clear      empty the screen"],
+  about:    () => CONFIG.about.concat("Based in " + CONFIG.location + "."),
+  skills:   () => Object.entries(CONFIG.skills).map(([g, i]) => g + ": " + i.join(", ")),
+  projects: () => CONFIG.projects.map(p => "- " + p.title + ": " + p.description),
+  socials:  () => CONFIG.socials.map(s => [s.label + ": ", link(s.url, s.url)]),
+  contact:  () => ["Email: " + CONFIG.email],
+  theme:    () => { $("#themeBtn").click(); return ["Theme switched."]; },
+  joke:     () => ["There are 10 kinds of people: those who understand binary and those who don't."],
+  whoami:   () => [CONFIG.name],
+  sudo:     () => ["Nice try."],
+  clear:    () => { out.innerHTML = ""; return []; }
+};
+
+function run(raw) {
+  const cmd = raw.trim().toLowerCase().split(/\s+/)[0];
+  print(dim("$ " + raw));
+  if (!cmd) return;
+  if (!commands[cmd]) { print("Command not found: " + cmd + ". Type 'help'."); return; }
+  commands[cmd]().forEach(r => Array.isArray(r) ? print(...r) : print(r));
+}
+
+input.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    if (input.value.trim()) { history.push(input.value); hIndex = history.length; }
+    run(input.value); input.value = "";
+  } else if (e.key === "ArrowUp" && history.length) {
+    hIndex = Math.max(0, hIndex - 1); input.value = history[hIndex]; e.preventDefault();
+  } else if (e.key === "ArrowDown") {
+    hIndex = Math.min(history.length, hIndex + 1); input.value = history[hIndex] || ""; e.preventDefault();
+  }
+});
+$("#term").addEventListener("click", () => { if (!getSelection().toString()) input.focus(); });
+
+print("Welcome! This terminal works. Type 'help' to see what it can do.");
+</script>
 </body>
 </html>
